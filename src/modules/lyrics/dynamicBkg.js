@@ -1,4 +1,4 @@
-const DEFAULT_DYNAMIC_BG_STYLE = 'android'; // 'ipad' | 'android'
+const DEFAULT_DYNAMIC_BG_STYLE = 'ipad'; // 'ipad' | 'android'
 
 function _isIpadBgStyle() {
     if (typeof currentSettings !== 'undefined' && currentSettings.dynamicBgStyle) {

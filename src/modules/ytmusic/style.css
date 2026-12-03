@@ -1052,13 +1052,35 @@ ytmusic-menu-renderer [aria-label="Like"][aria-pressed="true"] svg path {
     ) !important;
 }
 
-/* Fully remove the Dislike button click target in player bar */
+/* Fully remove the Dislike button click target & its wrapper in player bar */
 ytmusic-player-bar #button-shape-like[aria-label="Dislike"],
+ytmusic-player-bar #button-shape-dislike,
+ytmusic-player-bar .dislike,
 ytmusic-player-bar yt-icon-button[aria-label="Dislike"],
 ytmusic-player-bar button[aria-label="Dislike"],
-ytmusic-player-bar [aria-label="Dislike"] {
+ytmusic-player-bar [aria-label="Dislike"],
+ytmusic-player-bar ytmusic-like-button-renderer > *:has([aria-label="Dislike"]) {
     display: none !important;
     pointer-events: none !important;
+}
+
+/* Tighten like-button-renderer container so no extra space remains from hidden Dislike button */
+ytmusic-player-bar #like-button-renderer,
+ytmusic-player-bar ytmusic-like-button-renderer {
+    width: fit-content !important;
+    min-width: 0 !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+ytmusic-player-bar #like-button-renderer .like-button-wrapper,
+ytmusic-player-bar ytmusic-like-button-renderer .like-button-wrapper,
+ytmusic-player-bar #like-button-renderer #button-shape-like,
+ytmusic-player-bar ytmusic-like-button-renderer #button-shape-like {
+    width: fit-content !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 ytmusic-menu-renderer
     #button-shape-like[aria-label="Dislike"][aria-pressed="false"]
@@ -1387,4 +1409,82 @@ ytmusic-player-page .image,
     overflow: hidden !important;
     border-radius: var(--ytmusic-thumbnail-border-radius, inherit) !important;
 }
+
+/* ==========================================================================
+   YOUTUBE MUSIC DROPDOWNS (NEWSYNC FROSTED GLASS STYLE)
+   ========================================================================== */
+
+/* Shared frosted-glass container for Action Menu & Account Menu dropdowns */
+ytmusic-popup-container tp-yt-iron-dropdown ytmusic-menu-popup-renderer,
+ytmusic-popup-container tp-yt-iron-dropdown ytmusic-multi-page-menu {
+    backdrop-filter: blur(30px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+    background: rgba(30, 30, 30, 0.5) !important;
+    border-radius: 10px !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+    overflow-x: hidden !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro", Helvetica, Arial, sans-serif !important;
+    color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Clear opaque inner backgrounds so frosted glass shines through */
+ytmusic-popup-container ytmusic-menu-popup-renderer tp-yt-paper-listbox#items,
+ytmusic-popup-container ytmusic-multi-page-menu ytmusic-multi-page-menu-renderer,
+ytmusic-popup-container ytmusic-multi-page-menu #header,
+ytmusic-popup-container ytmusic-multi-page-menu ytd-active-account-header-renderer,
+ytmusic-popup-container ytmusic-multi-page-menu #container,
+ytmusic-popup-container ytmusic-multi-page-menu #sections,
+ytmusic-popup-container ytmusic-multi-page-menu yt-multi-page-menu-section-renderer {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+/* Action Menu items */
+ytmusic-popup-container ytmusic-menu-popup-renderer tp-yt-paper-listbox#items {
+    padding: 4px 0 !important;
+}
+
+ytmusic-popup-container ytmusic-menu-popup-renderer ytmusic-menu-navigation-item-renderer,
+ytmusic-popup-container ytmusic-menu-popup-renderer ytmusic-menu-service-item-renderer,
+ytmusic-popup-container ytmusic-menu-popup-renderer ytmusic-toggle-menu-service-item-renderer {
+    background: transparent !important;
+    transition: background 0.2s ease !important;
+    color: rgba(255, 255, 255, 0.95) !important;
+}
+
+ytmusic-popup-container ytmusic-menu-popup-renderer ytmusic-menu-navigation-item-renderer:hover,
+ytmusic-popup-container ytmusic-menu-popup-renderer ytmusic-menu-service-item-renderer:hover,
+ytmusic-popup-container ytmusic-menu-popup-renderer ytmusic-toggle-menu-service-item-renderer:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+}
+
+ytmusic-popup-container ytmusic-menu-popup-renderer ytmusic-menu-navigation-item-renderer:active,
+ytmusic-popup-container ytmusic-menu-popup-renderer ytmusic-menu-service-item-renderer:active,
+ytmusic-popup-container ytmusic-menu-popup-renderer ytmusic-toggle-menu-service-item-renderer:active {
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Account / Multi-page Menu dividers & items */
+ytmusic-popup-container ytmusic-multi-page-menu ytd-active-account-header-renderer,
+ytmusic-popup-container ytmusic-multi-page-menu yt-multi-page-menu-section-renderer {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+ytmusic-popup-container ytmusic-multi-page-menu ytd-compact-link-renderer,
+ytmusic-popup-container ytmusic-multi-page-menu tp-yt-paper-item {
+    background: transparent !important;
+    transition: background 0.2s ease !important;
+}
+
+ytmusic-popup-container ytmusic-multi-page-menu ytd-compact-link-renderer:hover,
+ytmusic-popup-container ytmusic-multi-page-menu tp-yt-paper-item:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+}
+
+ytmusic-popup-container ytmusic-multi-page-menu ytd-compact-link-renderer:active,
+ytmusic-popup-container ytmusic-multi-page-menu tp-yt-paper-item:active {
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+
 

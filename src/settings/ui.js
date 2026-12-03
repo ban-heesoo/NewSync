@@ -259,7 +259,7 @@ function updateUI(settings) {
     setCheck('hide-offscreen', currentSettings.hideOffscreen);
     setCheck('blur-inactive', currentSettings.blurInactive);
     setCheck('dynamic-player', currentSettings.dynamicPlayer);
-    setVal('dynamic-bg-style', currentSettings.dynamicBgStyle || 'android');
+    setVal('dynamic-bg-style', currentSettings.dynamicBgStyle || 'ipad');
     updateCustomSelectDisplay('dynamic-bg-style');
     setCheck('animated-album-art', currentSettings.animatedAlbumArt);
     setCheck('audio-beat-sync', currentSettings.audioBeatSync);

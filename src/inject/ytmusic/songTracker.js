@@ -391,7 +391,7 @@
 
         const artist = artistNames.length > 0
             ? artistNames.join(", ")
-            : (bylineText.split('•')[0]?.trim() || "");
+            : (bylineText.split(/[\u2022\u00b7\u2013\u2014]/)[0]?.trim() || "");
 
         return { title, artist, album: albumName, isVideo: albumName === "" };
     }

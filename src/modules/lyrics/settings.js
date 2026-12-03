@@ -16,7 +16,7 @@ const defaultSettings = {
     hideOffscreen: true,
     blurInactive: false,
     dynamicPlayer: false,
-    dynamicBgStyle: 'android', // 'ipad' or 'android'
+    dynamicBgStyle: 'ipad', // 'ipad' or 'android'
     audioBeatSync: false,
     relaxScroll: false,
     customCSS: '',

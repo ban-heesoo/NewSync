@@ -360,3 +360,33 @@ function initFullscreenCursorManager() {
 }
 
 initFullscreenCursorManager();
+
+function initPlayerBarEmDashSeparator() {
+    const replaceBullets = (root) => {
+        if (!root) return;
+        const spans = root.querySelectorAll('span[dir="auto"].style-scope.yt-formatted-string');
+        for (const span of spans) {
+            if (span.textContent.trim() === '•') {
+                span.textContent = ' — ';
+            }
+        }
+    };
+
+    const attach = () => {
+        const byline = document.querySelector('ytmusic-player-bar .byline, ytmusic-player-bar .subtitle');
+        if (!byline) {
+            setTimeout(attach, 500);
+            return;
+        }
+        replaceBullets(byline);
+        new MutationObserver(() => replaceBullets(byline)).observe(byline, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+    };
+
+    attach();
+}
+
+initPlayerBarEmDashSeparator();
