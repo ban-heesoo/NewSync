@@ -1163,3 +1163,320 @@ div#local-lyrics-list .draggable-source-item:last-of-type {
 .drag-handle {
     touch-action: none;
 }
+
+/* ==========================================================================
+   macOS SYSTEM SETTINGS (COMPACT WINDOWED SPLIT + iOS CONTROLS)
+   ========================================================================== */
+
+body {
+    background: #0a0a0c;
+    color: #f5f5f7;
+    min-height: 100vh;
+}
+
+.macos-window {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    position: relative;
+}
+
+@media (min-width: 769px) {
+    body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        overflow: hidden;
+    }
+
+    .macos-window {
+        width: 100%;
+        max-width: 980px;
+        height: min(86vh, 760px);
+        min-height: 540px;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #141416;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.16),
+            0 32px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .navigation-drawer {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        width: 236px !important;
+        min-width: 236px;
+        height: 100% !important;
+        transform: none !important;
+        flex-shrink: 0;
+        padding: 16px 12px !important;
+    }
+
+    .content-area {
+        margin-left: 0 !important;
+        width: auto !important;
+        flex: 1;
+        height: 100% !important;
+        overflow-y: auto;
+        padding: 0 !important;
+    }
+
+    .scroll-area {
+        padding: 24px 28px 36px !important;
+        max-width: 100% !important;
+    }
+}
+
+.content-area,
+.scroll-area,
+.settings-card {
+    background: transparent !important;
+}
+
+.settings-card.search-match {
+    display: block !important;
+    opacity: 1 !important;
+}
+
+/* Sidebar + macOS Quick Search */
+.navigation-drawer {
+    background: #18181b;
+    border-right: 0.5px solid rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+}
+
+.drawer-header {
+    padding: 4px 8px 12px;
+    gap: 10px;
+}
+
+.drawer-title {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+.sidebar-search {
+    position: relative;
+    margin: 0 4px 12px;
+}
+
+.sidebar-search .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: rgba(235, 235, 245, 0.48);
+    pointer-events: none;
+}
+
+.sidebar-search input {
+    width: 100%;
+    height: 34px;
+    padding: 0 12px 0 32px;
+    border-radius: 10px;
+    border: 0.5px solid rgba(255, 255, 255, 0.1);
+    background: rgba(118, 118, 128, 0.22);
+    color: #f5f5f7;
+    font-size: 0.85rem;
+    outline: none;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.sidebar-search input::placeholder {
+    color: rgba(235, 235, 245, 0.48);
+}
+
+.sidebar-search input:focus {
+    background: rgba(118, 118, 128, 0.3);
+    border-color: rgba(250, 35, 59, 0.65);
+}
+
+.nav-item {
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 2px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-item:active {
+    transform: scale(0.98);
+}
+
+.nav-item.active {
+    background: #fa233b;
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* iOS Inset Grouped Sections */
+.settings-category {
+    background: #1c1c1e;
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 0.5px solid rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}
+
+.category-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: rgba(235, 235, 245, 0.52);
+}
+
+.draggable-source-item {
+    background: rgba(118, 118, 128, 0.16);
+    border-radius: 10px;
+    border: 0;
+    box-shadow: none;
+}
+
+.m3-select-menu,
+.modal-content,
+.reload-notification {
+    background: rgba(28, 28, 30, 0.92);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    border-radius: 16px;
+    border: 0.5px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 20px 48px rgba(0, 0, 0, 0.55);
+}
+
+/* iOS LiquidToggle Switch (51x31px capsule + 0x787880@36% off-track) */
+.m3-switch .track {
+    width: 51px;
+    height: 31px;
+    border-radius: 999px;
+    background: rgba(120, 120, 128, 0.36);
+    border: 0;
+    box-shadow: none;
+    transition: background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m3-switch .handle {
+    width: 27px;
+    height: 27px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22), 0 1px 1px rgba(0, 0, 0, 0.16);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m3-switch input:checked + .track {
+    background: #fa233b;
+}
+
+/* iOS LiquidButton Capsules */
+.m3-button {
+    border-radius: 999px;
+    font-weight: 600;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+}
+
+.m3-button:active {
+    transform: scale(1.03);
+}
+
+.m3-button.filled,
+.fab {
+    background: #fa233b;
+    color: #ffffff;
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.m3-button.filled:hover,
+.fab:hover {
+    background: #ff344c;
+}
+
+.m3-button.tonal,
+.m3-button.outlined {
+    background: rgba(118, 118, 128, 0.24);
+    border: 0;
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.m3-button.tonal:hover,
+.m3-button.outlined:hover {
+    background: rgba(118, 118, 128, 0.34);
+}
+
+@media (prefers-color-scheme: light) {
+    body {
+        background: #e8e8ed;
+        color: #1c1c1e;
+    }
+
+    .macos-window {
+        background: #f2f2f7;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.14);
+    }
+
+    .navigation-drawer {
+        background: #ececf1;
+        border-right: 0.5px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .sidebar-search input {
+        background: rgba(118, 118, 128, 0.14);
+        color: #1c1c1e;
+        border-color: rgba(0, 0, 0, 0.08);
+    }
+
+    .sidebar-search .search-icon,
+    .sidebar-search input::placeholder {
+        color: rgba(60, 60, 67, 0.55);
+    }
+
+    .settings-category {
+        background: #ffffff;
+        border: 0.5px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .category-title {
+        color: rgba(60, 60, 67, 0.6);
+    }
+
+    .draggable-source-item {
+        background: rgba(118, 118, 128, 0.1);
+    }
+
+    .m3-select-menu,
+    .modal-content,
+    .reload-notification {
+        background: rgba(255, 255, 255, 0.92);
+        border: 0.5px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .nav-item.active {
+        background: #fa233b;
+        color: #ffffff;
+    }
+
+    .m3-switch .track {
+        background: rgba(120, 120, 128, 0.2);
+    }
+
+    .m3-button.tonal,
+    .m3-button.outlined {
+        background: rgba(118, 118, 128, 0.14);
+        color: #1c1c1e;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+}

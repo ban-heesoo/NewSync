@@ -1318,3 +1318,43 @@ document.addEventListener('click', function (e) {
         ripple.remove();
     });
 });
+
+// macOS System Settings Sidebar Quick Search
+const settingsSearchInput = document.getElementById('settings-search');
+if (settingsSearchInput) {
+    settingsSearchInput.addEventListener('input', () => {
+        const query = settingsSearchInput.value.trim().toLowerCase();
+        const cards = document.querySelectorAll('.settings-card');
+
+        if (!query) {
+            cards.forEach((card) => {
+                card.classList.remove('search-match');
+                card.querySelectorAll('.settings-category, .setting-item').forEach((el) => {
+                    el.style.display = '';
+                });
+            });
+            return;
+        }
+
+        cards.forEach((card) => {
+            let cardHasMatch = false;
+            const categories = card.querySelectorAll('.settings-category');
+            categories.forEach((cat) => {
+                const items = cat.querySelectorAll('.setting-item');
+                let catHasMatch = false;
+                if (items.length > 0) {
+                    items.forEach((item) => {
+                        const hit = item.textContent.toLowerCase().includes(query);
+                        item.style.display = hit ? '' : 'none';
+                        if (hit) catHasMatch = true;
+                    });
+                } else {
+                    catHasMatch = cat.textContent.toLowerCase().includes(query);
+                }
+                cat.style.display = catHasMatch ? '' : 'none';
+                if (catHasMatch) cardHasMatch = true;
+            });
+            card.classList.toggle('search-match', cardHasMatch);
+        });
+    });
+}

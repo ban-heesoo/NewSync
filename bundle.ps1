@@ -72,11 +72,22 @@ function Create-ZipArchive {
         }
     }
 
-    # Fallback to built-in .NET ZipFile (Fast, reliable, avoids file lock bugs in Compress-Archive)
+    # Fallback to built-in .NET ZipFile with forward-slash (/) paths for Firefox/AMO compatibility
     if (-not $zipToolFound) {
         try {
+            Add-Type -AssemblyName "System.IO.Compression"
             Add-Type -AssemblyName "System.IO.Compression.FileSystem"
-            [System.IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $SourceDir).Path, $absoluteDestinationZip)
+            $sourceFullPath = (Resolve-Path $SourceDir).Path
+            $zipArchive = [System.IO.Compression.ZipFile]::Open($absoluteDestinationZip, [System.IO.Compression.ZipArchiveMode]::Create)
+            try {
+                $files = Get-ChildItem -Path $sourceFullPath -Recurse -File
+                foreach ($file in $files) {
+                    $relativePath = $file.FullName.Substring($sourceFullPath.Length + 1).Replace('\', '/')
+                    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zipArchive, $file.FullName, $relativePath, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+                }
+            } finally {
+                $zipArchive.Dispose()
+            }
             $zipToolFound = $true
         } catch {
             Write-Warning "Error using System.IO.Compression.ZipFile: $($_.Exception.Message)"

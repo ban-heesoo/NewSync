@@ -1,173 +1,184 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NewSync - Privacy & Info</title>
-    <link href="https://fonts.cdnfonts.com/css/sf-pro-display" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #000000;
-            --surface: rgba(255, 255, 255, 0.07);
-            --surface-border: rgba(255, 255, 255, 0.1);
-            --accent: #fa233b;
-            --text: #f5f5f7;
-            --text-sub: #86868b;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--surface-border);
-            backdrop-filter: blur(40px);
-            -webkit-backdrop-filter: blur(40px);
-            border-radius: 24px;
-            max-width: 580px;
-            width: 100%;
-            padding: 40px;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
-        }
-
-        .header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .logo {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            object-fit: contain;
-        }
-
-        h1 {
-            font-size: 26px;
-            font-weight: 600;
-            letter-spacing: -0.5px;
-        }
-
-        p.desc {
-            font-size: 16px;
-            color: var(--text-sub);
-            line-height: 1.5;
-            margin-bottom: 32px;
-        }
-
-        .divider {
-            height: 1px;
-            background: var(--surface-border);
-            margin: 28px 0;
-        }
-
-        h2 {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 16px;
-            color: var(--text);
-        }
-
-        ul.points {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 32px;
-        }
-
-        ul.points li {
-            font-size: 14px;
-            color: var(--text-sub);
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            line-height: 1.4;
-        }
-
-        ul.points li span.icon {
-            color: var(--accent);
-            font-size: 16px;
-            line-height: 1;
-        }
-
-        .footer-links {
-            display: flex;
-            gap: 16px;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 10px 20px;
-            border-radius: 999px;
-            font-size: 14px;
-            font-weight: 500;
-            text-decoration: none;
-            transition: opacity 0.2s;
-        }
-
-        .btn-accent {
-            background: var(--accent);
-            color: #fff;
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--text);
-        }
-
-        .btn:hover {
-            opacity: 0.85;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NewSync: synchronized lyrics for YouTube Music, Apple Music and Tidal</title>
+  <meta name="description" content="Open-source browser extension that adds word-by-word lyrics, translation, romanization, and cover-art backgrounds to YouTube Music, Apple Music, and Tidal.">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png">
+  <link rel="preload" href="fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="vendor/material-web.js"></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-    <div class="card">
-        <div class="header">
-            <img src="icons/icon128.png" alt="NewSync Logo" class="logo">
-            <div>
-                <h1>NewSync</h1>
-                <span style="font-size: 13px; color: var(--text-sub);">Synchronized Lyrics Extension</span>
-            </div>
-        </div>
-
-        <p class="desc">
-            Brings Apple Music-style synchronized lyrics, word-by-word timing, and animated album artwork to YouTube Music and supported web players.
-        </p>
-
-        <div class="divider"></div>
-
-        <div id="privacy">
-            <h2>Privacy Policy</h2>
-            <ul class="points">
-                <li><span class="icon">✓</span> <span><strong>No Data Collection:</strong> NewSync does not collect, track, or share any personal information, listening history, or browser telemetry.</span></li>
-                <li><span class="icon">✓</span> <span><strong>Local Processing:</strong> All preferences, custom CSS, and cached lyrics remain strictly saved on your own device (`storage.local` / `IndexedDB`).</span></li>
-                <li><span class="icon">✓</span> <span><strong>Direct Requests:</strong> Network requests are only made directly to public lyrics APIs to fetch lyrics for the playing track. No analytics or tracking tags attached.</span></li>
-            </ul>
-        </div>
-
-        <div class="footer-links">
-            <a href="https://github.com/ban-heesoo/NewSync" class="btn btn-accent" target="_blank">GitHub Repository</a>
-        </div>
+  <header class="app-bar">
+    <div class="app-bar-row">
+      <a class="brand t-title-l" href="#overview">
+        <img src="icons/icon128.png" alt="" width="32" height="32">
+        <span>NewSync</span>
+      </a>
+      <md-text-button href="https://github.com/ban-heesoo/NewSync" target="_blank" rel="noopener noreferrer">GitHub</md-text-button>
     </div>
+    <md-tabs id="page-tabs" aria-label="Page sections">
+      <md-primary-tab>Overview</md-primary-tab>
+      <md-primary-tab>Features</md-primary-tab>
+      <md-primary-tab>Install</md-primary-tab>
+      <md-primary-tab>Privacy</md-primary-tab>
+    </md-tabs>
+  </header>
 
+  <main id="main">
+    <section id="overview" class="hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title" class="t-display-m">Synced lyrics for YouTube Music, Apple Music, and Tidal.</h1>
+        <p class="lead t-body-l muted">NewSync is an open-source browser extension. It adds word-by-word timing, live translation, romanization, and cover-art backgrounds to the players you already use.</p>
+
+        <div class="actions">
+          <md-filled-button href="https://microsoftedge.microsoft.com/addons/detail/newsync/abdllbamaomfdbfiipnpljdiljojmnoe" target="_blank" rel="noopener noreferrer">Add to Edge</md-filled-button>
+          <md-filled-tonal-button href="https://addons.mozilla.org/en-US/firefox/addon/newsync/" target="_blank" rel="noopener noreferrer">Add to Firefox</md-filled-tonal-button>
+          <md-outlined-button href="#install">Chrome, Brave, Vivaldi</md-outlined-button>
+        </div>
+
+        <p class="t-label-l muted">Version 2.6.7, MIT license</p>
+      </div>
+
+      <div class="preview">
+        <figure class="preview-card">
+          <img id="preview-img" src="img/pvspecial.jpg" width="1804" height="1080" fetchpriority="high" decoding="async"
+               alt="YouTube Music playing NewJeans Ditto with NewSync showing synchronized Korean lyrics, romanization, Indonesian translation, and the translation menu.">
+          <figcaption id="preview-caption" class="t-body-m muted">Player view on YouTube Music: word-by-word timing, romanization, and translation in the lyrics tab.</figcaption>
+        </figure>
+
+        <md-chip-set id="preview-chips" aria-label="Choose a screenshot">
+          <md-filter-chip label="Player view" selected></md-filter-chip>
+          <md-filter-chip label="Zero"></md-filter-chip>
+          <md-filter-chip label="Get Up"></md-filter-chip>
+          <md-filter-chip label="Hype Boy"></md-filter-chip>
+          <md-filter-chip label="How Sweet"></md-filter-chip>
+        </md-chip-set>
+      </div>
+    </section>
+
+    <section id="features" class="section split" aria-labelledby="features-title">
+      <div class="sticky">
+        <h2 id="features-title" class="t-headline-l">What it adds</h2>
+        <p class="t-body-l muted">Open YouTube Music, Apple Music, or Tidal and play a track. No account and no setup, unless you want AI translation.</p>
+      </div>
+
+      <md-list aria-label="Features">
+        <md-list-item>
+          <span slot="start" class="num">01</span>
+          <div slot="headline" class="t-title-m">Word-by-word and line sync</div>
+          <div slot="supporting-text">Highlights each syllable as it is sung and blurs inactive lines. Falls back to line timing when a track only has timestamps per line.</div>
+        </md-list-item>
+        <md-divider></md-divider>
+        <md-list-item>
+          <span slot="start" class="num">02</span>
+          <div slot="headline" class="t-title-m">Several lyric sources</div>
+          <div slot="supporting-text">Lyrics+ (KPoe), LRC.red, Unison, KuGou, LRCLIB, YouTube captions, or your own KPoe server. Drag them into the order you want.</div>
+        </md-list-item>
+        <md-divider></md-divider>
+        <md-list-item>
+          <span slot="start" class="num">03</span>
+          <div slot="headline" class="t-title-m">Translation and romanization</div>
+          <div slot="supporting-text">Translate with Google Translate, DeepL, Gemini AI, or OpenRouter. Pronunciation guides for Korean, Japanese, and other non-Latin scripts.</div>
+        </md-list-item>
+        <md-divider></md-divider>
+        <md-list-item>
+          <span slot="start" class="num">04</span>
+          <div slot="headline" class="t-title-m">Cover-art backgrounds</div>
+          <div slot="supporting-text">Colors come from the current cover, as an iPad-style mesh or a soft blur. Animated album art and beat pulse are optional.</div>
+        </md-list-item>
+        <md-divider></md-divider>
+        <md-list-item>
+          <span slot="start" class="num">05</span>
+          <div slot="headline" class="t-title-m">Your own lyrics and styling</div>
+          <div slot="supporting-text">Upload LRC, ELRC, Apple TTML, or JSON files. Skip non-music intros with SponsorBlock on YouTube Music, and restyle the panel with custom CSS.</div>
+        </md-list-item>
+      </md-list>
+    </section>
+
+    <section id="install" class="section install" aria-labelledby="install-title">
+      <div class="install-head">
+        <h2 id="install-title" class="t-headline-l">Install</h2>
+        <md-tabs id="install-tabs" aria-label="Choose your browser">
+          <md-primary-tab id="tab-edge" aria-controls="panel-edge">Edge</md-primary-tab>
+          <md-primary-tab id="tab-firefox" aria-controls="panel-firefox">Firefox, Zen</md-primary-tab>
+          <md-primary-tab id="tab-chromium" aria-controls="panel-chromium">Chrome, Brave</md-primary-tab>
+        </md-tabs>
+      </div>
+
+      <div id="panel-edge" class="install-panel" role="tabpanel" aria-labelledby="tab-edge">
+        <h3 class="t-title-l">Microsoft Edge</h3>
+        <p class="t-body-l muted">Recommended. Installs from Edge Add-ons and updates itself.</p>
+        <md-filled-button href="https://microsoftedge.microsoft.com/addons/detail/newsync/abdllbamaomfdbfiipnpljdiljojmnoe" target="_blank" rel="noopener noreferrer">Open Edge Add-ons</md-filled-button>
+      </div>
+
+      <div id="panel-firefox" class="install-panel" role="tabpanel" aria-labelledby="tab-firefox" hidden>
+        <h3 class="t-title-l">Firefox and Zen</h3>
+        <p class="t-body-l muted">Available on Mozilla Add-ons with automatic updates. Needs Firefox 122 or newer.</p>
+        <md-filled-button href="https://addons.mozilla.org/en-US/firefox/addon/newsync/" target="_blank" rel="noopener noreferrer">Open Firefox Add-ons</md-filled-button>
+      </div>
+
+      <div id="panel-chromium" class="install-panel" role="tabpanel" aria-labelledby="tab-chromium" hidden>
+        <h3 class="t-title-l">Chrome, Brave, Vivaldi, Opera</h3>
+        <p class="t-body-l muted">There is no store listing for these yet. Load the Chromium build unpacked:</p>
+        <ol class="t-body-l">
+          <li>Download and extract the Chromium zip from GitHub Releases.</li>
+          <li>Open <code>chrome://extensions/</code> and turn on Developer mode.</li>
+          <li>Choose Load unpacked and select the extracted folder.</li>
+        </ol>
+        <md-filled-button href="https://github.com/ban-heesoo/NewSync/releases/latest" target="_blank" rel="noopener noreferrer">Download from GitHub</md-filled-button>
+      </div>
+    </section>
+
+    <section id="privacy" class="section split" aria-labelledby="privacy-title">
+      <div class="sticky">
+        <h2 id="privacy-title" class="t-headline-l">Privacy</h2>
+        <p class="t-body-l muted">NewSync collects no personal information, listening history, or analytics, and has no backend of its own.</p>
+      </div>
+
+      <div class="privacy-body">
+        <section>
+          <h3 class="t-title-m">Stored on your device</h3>
+          <p class="t-body-l muted">Preferences, custom CSS, uploaded lyrics, cached lyrics, and any API keys you enter for DeepL, Gemini AI, or OpenRouter stay in your browser's local storage and IndexedDB.</p>
+        </section>
+        <md-divider></md-divider>
+        <section>
+          <h3 class="t-title-m">Requests the extension makes</h3>
+          <p class="t-body-l muted">When a track plays, NewSync asks the lyric providers you enabled (Lyrics+, LRC.red, Unison, KuGou, LRCLIB) for that song. Optional features call their own services: animated artwork, SponsorBlock, and the translation service you choose.</p>
+        </section>
+        <md-divider></md-divider>
+        <section>
+          <h3 class="t-title-m">Source code</h3>
+          <p class="t-body-l muted">The code is MIT licensed at <a href="https://github.com/ban-heesoo/NewSync" target="_blank" rel="noopener noreferrer">github.com/ban-heesoo/NewSync</a>, so you can read every request it makes.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <md-divider></md-divider>
+    <div class="foot-links">
+      <md-text-button href="https://github.com/ban-heesoo/NewSync" target="_blank" rel="noopener noreferrer">GitHub</md-text-button>
+      <md-text-button href="https://github.com/ban-heesoo/NewSync/releases/latest" target="_blank" rel="noopener noreferrer">Releases</md-text-button>
+      <md-text-button href="https://github.com/ban-heesoo/NewSync/issues" target="_blank" rel="noopener noreferrer">Report a bug</md-text-button>
+      <md-text-button href="https://discord.gg/7X7GqQ4fuH" target="_blank" rel="noopener noreferrer">Discord</md-text-button>
+      <md-text-button href="https://sociabuzz.com/blgxd/donate" target="_blank" rel="noopener noreferrer">Support on Sociabuzz</md-text-button>
+    </div>
+    <p class="t-body-m muted">Built on the work of <a href="https://github.com/ibratabian17" target="_blank" rel="noopener noreferrer">@ibratabian17</a> (YouLy+) and inspired by <a href="https://github.com/boidushya" target="_blank" rel="noopener noreferrer">@boidushya</a> (Better Lyrics). NewSync v2.6.7. Haerin imut &lt;3</p>
+  </footer>
+
+  <noscript>
+    <div class="actions" style="padding: 0 1rem 2rem;">
+      <a href="https://microsoftedge.microsoft.com/addons/detail/newsync/abdllbamaomfdbfiipnpljdiljojmnoe">Edge Add-ons</a>
+      <a href="https://addons.mozilla.org/en-US/firefox/addon/newsync/">Firefox Add-ons</a>
+      <a href="https://github.com/ban-heesoo/NewSync/releases/latest">GitHub Releases</a>
+    </div>
+  </noscript>
 </body>
 </html>
