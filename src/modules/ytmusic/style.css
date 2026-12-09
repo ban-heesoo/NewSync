@@ -1488,3 +1488,446 @@ ytmusic-popup-container ytmusic-multi-page-menu tp-yt-paper-item:active {
 }
 
 
+
+
+/* ============================================================================
+   FULLSCREEN CORNER GLASS PILLS (Figma node 1:3 — only visible in fullscreen)
+   ============================================================================ */
+.ns-fs-pill {
+    position: fixed;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+    user-select: none;
+}
+
+.ns-fs-pill.is-visible {
+    display: flex;
+}
+
+/* Fade softly when fullscreen cursor is idle, reappear immediately on hover */
+html.lyplus-cursor-hidden .ns-fs-pill.is-visible,
+body.lyplus-cursor-hidden .ns-fs-pill.is-visible {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ns-fs-pill:hover {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+.ns-fs-pill-tl {
+    top: 12px;
+    left: 12px;
+    width: 100px;
+    height: 47px;
+    padding: 0 14px;
+    gap: 18px;
+    border-radius: 999px;
+    justify-content: space-between;
+    box-sizing: border-box;
+    transform-origin: top left;
+}
+
+.ns-fs-pill-tl .ns-fs-btn[data-action="exit-fs"] {
+    width: 24px;
+    height: 24px;
+}
+
+.ns-fs-pill-tl .ns-fs-btn[data-action="mini-player"] {
+    width: 28px;
+    height: 24px;
+}
+
+.ns-fs-pill-br {
+    bottom: 12px;
+    right: 12px;
+    width: 100px;
+    height: 50px;
+    padding: 4px;
+    gap: 8px;
+    border-radius: 999px;
+    justify-content: space-between;
+    box-sizing: border-box;
+    transform-origin: bottom right;
+}
+
+.ns-fs-btn {
+    position: relative;
+    z-index: 1;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.78);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: color 0.2s ease, background 0.2s ease, transform 0.16s ease;
+}
+
+.ns-fs-pill-tl .ns-fs-btn:hover {
+    color: #ffffff;
+    transform: scale(1.08);
+}
+
+.ns-fs-btn:active {
+    transform: scale(0.92);
+}
+
+.ns-fs-pill-br .ns-fs-btn.is-selected {
+    color: #ffffff;
+}
+
+/* Circular selected indicator inside bottom-right pill (42x42px, 4px inset) */
+.ns-fs-pill-indicator {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.26);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+
+.ns-fs-pill-br[data-selected="queue"] .ns-fs-pill-indicator {
+    left: 54px;
+}
+
+/* Album-art Like & More circular buttons (Figma 19:5 & 19:6 — 30x30px, 10px gap) */
+.ns-fs-art-actions {
+    position: fixed;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    transform-origin: top right;
+    transition: opacity 0.28s ease;
+    user-select: none;
+}
+
+.ns-fs-art-actions.is-visible {
+    display: flex;
+}
+
+html.lyplus-cursor-hidden .ns-fs-art-actions.is-visible,
+body.lyplus-cursor-hidden .ns-fs-art-actions.is-visible {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ns-fs-art-actions:hover {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+.ns-fs-circle-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+
+.ns-fs-circle-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    transform: scale(1.08);
+}
+
+.ns-fs-circle-btn:active {
+    transform: scale(0.92);
+}
+
+.ns-fs-circle-btn.is-liked {
+    color: #ffffff;
+    background: transparent;
+}
+
+.ns-fs-circle-btn.is-liked svg {
+    width: 30px;
+    height: 30px;
+    fill: currentColor;
+}
+
+/* Reserve space on the right of song title & artist so marquee fade stops cleanly beside the Like button */
+.lyrics-song-info #lyrics-song-title,
+.lyrics-song-info #lyrics-song-artist {
+    max-width: calc(100% - 68px) !important;
+}
+
+/* Hide native YouTube Music bottom player bar in Fullscreen (replaced by #ns-fs-player-controls) */
+ytmusic-app-layout[player-ui-state="FULLSCREEN"] ytmusic-player-bar,
+ytmusic-app-layout[player-ui-state="FULLSCREEN"] #player-bar-background {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* Fullscreen playback controls below album art & song info (Figma 23:2 — Fullscreen only) */
+.ns-fs-player-controls {
+    position: fixed;
+    z-index: 99999;
+    display: none;
+    flex-direction: column;
+    user-select: none;
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+}
+
+.ns-fs-player-controls.is-visible {
+    display: flex;
+    opacity: 0;
+}
+
+.ns-fs-player-controls.is-visible:hover,
+.ns-fs-player-controls.is-visible.is-scrubbing {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+html.lyplus-cursor-hidden .ns-fs-player-controls.is-visible,
+body.lyplus-cursor-hidden .ns-fs-player-controls.is-visible {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+.ns-fs-progress-wrap {
+    width: 100%;
+    padding: 6px 0;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.ns-fs-progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 48px;
+    background: rgba(217, 217, 217, 0.24);
+    overflow: hidden;
+    transition: transform 0.16s ease;
+}
+
+.ns-fs-progress-wrap:hover .ns-fs-progress-track {
+    transform: scaleY(1.18);
+}
+
+.ns-fs-progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 48px 0 0 48px;
+    background: rgba(255, 255, 255, 0.48);
+    transition: background 0.16s ease;
+}
+
+.ns-fs-progress-wrap:hover .ns-fs-progress-fill {
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.ns-fs-time-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 16px;
+    color: rgba(255, 255, 255, 0.85);
+    font-variant-numeric: tabular-nums;
+}
+
+.ns-fs-transport-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+}
+
+.ns-fs-transport-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+}
+
+.ns-fs-ctrl-btn {
+    background: transparent;
+    border: none;
+    padding: 6px;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #ffffff;
+    transition: opacity 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+
+.ns-fs-ctrl-btn:hover {
+    transform: scale(1.08);
+}
+
+.ns-fs-ctrl-btn:active {
+    transform: scale(0.92);
+}
+
+.ns-fs-ctrl-side {
+    color: rgba(255, 255, 255, 0.24);
+}
+
+.ns-fs-ctrl-side:hover {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.ns-fs-ctrl-side.is-active {
+    color: #ffffff;
+}
+
+/* Hide circular indicator when both Lyrics & Queue are deselected */
+.ns-fs-pill-br[data-selected="none"] .ns-fs-pill-indicator {
+    opacity: 0;
+}
+
+/* Fullscreen centered artwork-only mode when lyrics/queue panel is toggled off */
+ytmusic-app-layout[player-ui-state="FULLSCREEN"] #side-panel {
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+ytmusic-app-layout[player-ui-state="FULLSCREEN"] #player.ytmusic-player-page,
+.lyrics-song-info,
+.ns-fs-art-actions,
+.ns-fs-player-controls {
+    transition: opacity 0.2s ease !important;
+}
+
+body.ns-fs-fading ytmusic-app-layout[player-ui-state="FULLSCREEN"] #player.ytmusic-player-page,
+body.ns-fs-fading .lyrics-song-info,
+body.ns-fs-fading .ns-fs-art-actions,
+body.ns-fs-fading .ns-fs-player-controls {
+    opacity: 0 !important;
+}
+
+body.ns-fs-panel-hidden ytmusic-app-layout[player-ui-state="FULLSCREEN"] #side-panel {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+body.ns-fs-panel-hidden ytmusic-app-layout[player-ui-state="FULLSCREEN"] #player.ytmusic-player-page {
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+body.ns-fs-panel-hidden .lyrics-song-info {
+    left: calc(50% - 19.5rem) !important;
+    transform: none !important;
+}
+
+/* Fullscreen Up Next (Queue) mode: keep lyrics 2-column layout, swap lyrics with native Up Next queue */
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyplus-patch-container,
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-container {
+    display: none !important;
+}
+
+body.ns-fs-queue-mode ytmusic-player-page[player-fullscreened] #player.ytmusic-player-page,
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] #player.ytmusic-player-page {
+    top: calc(50% - var(--ytmusic-nav-bar-height)) !important;
+    left: 28% !important;
+    width: 39rem !important;
+    height: 39rem !important;
+    transform: translate(-60%, -50%) !important;
+    overflow: visible !important;
+    background: none !important;
+}
+
+body.ns-fs-queue-mode ytmusic-player-page[player-fullscreened] #song-image img,
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] #song-image img {
+    border: none !important;
+    overflow: hidden !important;
+    border-radius: 1em !important;
+    box-shadow: 0 1em 3em #00000038 !important;
+    mask-image: none !important;
+}
+
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] #side-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    z-index: 20 !important;
+    min-width: 45% !important;
+    padding-top: 64px !important;
+    padding-right: 8em !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] #tab-renderer {
+    position: relative !important;
+    z-index: 21 !important;
+    top: 0 !important;
+    height: calc(100vh - 140px) !important;
+    margin-top: 0 !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+    pointer-events: auto !important;
+    -webkit-mask-image: linear-gradient(
+        180deg,
+        transparent 0%,
+        #000 28px,
+        #000 calc(100% - 48px),
+        transparent 100%
+    ) !important;
+    mask-image: linear-gradient(
+        180deg,
+        transparent 0%,
+        #000 28px,
+        #000 calc(100% - 48px),
+        transparent 100%
+    ) !important;
+}
+
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] ytmusic-queue-header-renderer {
+    margin-bottom: 0 !important;
+    padding-bottom: 4px !important;
+}
+
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] ytmusic-player-queue {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding-top: 0 !important;
+    pointer-events: auto !important;
+}
+
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] ytmusic-chip-cloud-renderer {
+    margin-top: 0 !important;
+    padding-top: 4px !important;
+}
+
+body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] ytmusic-chip-cloud-renderer #chips::-webkit-scrollbar {
+    display: none !important;
+}
