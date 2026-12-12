@@ -411,9 +411,8 @@ function initFullscreenCornerPills() {
     const SVG_NEXT = `<svg viewBox="0 0 36 24" width="34" height="22" fill="currentColor"><path d="M19.4 4.4c-1.1-.7-2.4.1-2.4 1.4v12.4c0 1.3 1.3 2.1 2.4 1.4l11.8-6.2c1-.6 1-2.2 0-2.8L19.4 4.4zm-15 0C3.3 3.7 2 4.5 2 5.8v12.4c0 1.3 1.3 2.1 2.4 1.4l11.8-6.2c1-.6 1-2.2 0-2.8L4.4 4.4z"/></svg>`;
     const SVG_PAUSE = `<svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor"><rect x="6" y="4" width="9" height="28" rx="3"/><rect x="21" y="4" width="9" height="28" rx="3"/></svg>`;
     const SVG_PLAY = `<svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor"><path d="M9.5 5.2c0-1.9 2.1-3.1 3.7-2.1l18.3 11.8c1.5 1 1.5 3.2 0 4.2L13.2 30.9c-1.6 1-3.7-.2-3.7-2.1V5.2z"/></svg>`;
-    const SVG_VOL_HIGH = `<svg viewBox="0 0 24 24" width="22" height="19" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
-    const SVG_VOL_LOW = `<svg viewBox="0 0 24 24" width="22" height="19" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>`;
-    const SVG_VOL_MUTE = `<svg viewBox="0 0 24 24" width="22" height="19" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>`;
+    const SVG_VOL_HIGH = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9.91518 18.9157C10.445 18.9157 10.8268 18.5261 10.8268 18.004V5.57617C10.8268 5.05413 10.445 4.62558 9.89958 4.62558C9.5178 4.62558 9.26066 4.78921 8.84771 5.17878L5.39598 8.42793C5.34144 8.47467 5.27911 8.49805 5.20119 8.49805H2.87146C1.77283 8.49805 1.18066 9.09801 1.18066 10.2746V13.29C1.18066 14.4587 1.77283 15.0587 2.87146 15.0587H5.20119C5.27911 15.0587 5.34144 15.0821 5.39598 15.1288L8.84771 18.4091C9.2217 18.7598 9.53339 18.9157 9.91518 18.9157ZM14.1853 15.1837C14.4502 15.3707 14.832 15.3161 15.058 15.0045C15.6657 14.1863 16.0319 12.9864 16.0319 11.7631C16.0319 10.5398 15.6657 9.3477 15.058 8.52177C14.832 8.2101 14.458 8.15556 14.1853 8.33476C13.8503 8.56852 13.8035 8.96589 14.0529 9.30095C14.5048 9.90871 14.7775 10.8359 14.7775 11.7631C14.7775 12.6903 14.4892 13.6175 14.0451 14.2331C13.8113 14.5681 13.8503 14.9499 14.1853 15.1837ZM17.2941 17.2874C17.5979 17.49 17.9719 17.4121 18.1901 17.1004C19.2186 15.6668 19.8186 13.7578 19.8186 11.763C19.8186 9.76058 19.2342 7.84392 18.1901 6.41779C17.9641 6.11391 17.5979 6.036 17.2941 6.23859C16.9979 6.44117 16.9511 6.82295 17.1849 7.15802C18.0342 8.4047 18.5641 10.0409 18.5641 11.763C18.5641 13.4851 18.042 15.1369 17.1849 16.368C16.959 16.7031 16.9979 17.0848 17.2941 17.2874ZM20.4339 19.4144C20.7223 19.6092 21.1041 19.5313 21.3301 19.2118C22.7715 17.1782 23.5897 14.5446 23.5897 11.7628C23.5897 8.98109 22.7481 6.35534 21.3301 4.31384C21.1042 3.98658 20.7223 3.90865 20.4339 4.11126C20.1379 4.32163 20.0912 4.70342 20.3171 5.03069C21.5715 6.87734 22.3507 9.24606 22.3507 11.7627C22.3507 14.2794 21.6028 16.6872 20.3171 18.4947C20.0912 18.8219 20.1379 19.204 20.4339 19.4144Z"/></svg>`;
+    const SVG_VOL_MUTE = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9.91518 18.9157C10.445 18.9157 10.8268 18.5261 10.8268 18.004V5.57617C10.8268 5.05413 10.445 4.62558 9.89958 4.62558C9.5178 4.62558 9.26066 4.78921 8.84771 5.17878L5.39598 8.42793C5.34144 8.47467 5.27911 8.49805 5.20119 8.49805H2.87146C1.77283 8.49805 1.18066 9.09801 1.18066 10.2746V13.29C1.18066 14.4587 1.77283 15.0587 2.87146 15.0587H5.20119C5.27911 15.0587 5.34144 15.0821 5.39598 15.1288L8.84771 18.4091C9.2217 18.7598 9.53339 18.9157 9.91518 18.9157Z"/></svg>`;
 
     // Top-left glass pill: Exit Fullscreen + Mini Lyric Player
     const pillTL = document.createElement('div');
@@ -580,23 +579,52 @@ function initFullscreenCornerPills() {
         if (volThumbEl) volThumbEl.style.left = `calc(${pct}% - ${Math.round(effective * 28)}px)`;
         volSliderEl?.setAttribute('aria-valuenow', String(pct));
         if (volMuteBtn) {
-            const iconKey = effective === 0 ? 'mute' : (effective < 0.5 ? 'low' : 'high');
+            const iconKey = effective === 0 ? 'mute' : 'high';
             if (volMuteBtn.dataset.icon !== iconKey) {
-                volMuteBtn.innerHTML = iconKey === 'mute' ? SVG_VOL_MUTE : (iconKey === 'low' ? SVG_VOL_LOW : SVG_VOL_HIGH);
+                volMuteBtn.innerHTML = iconKey === 'mute' ? SVG_VOL_MUTE : SVG_VOL_HIGH;
                 volMuteBtn.dataset.icon = iconKey;
             }
         }
     };
 
-    const setFsVolFromPointer = (clientX) => {
+    const getNativeVolSlider = () => document.querySelector('ytmusic-player-bar #volume-slider');
+    const getNativeVolMuteBtn = () => document.querySelector('ytmusic-player-bar .volume button, ytmusic-player-bar yt-icon-button.volume');
+
+    const applyNativeVolume = (vol) => {
+        const clamped = Math.min(1, Math.max(0, vol));
+        const pct = Math.round(clamped * 100);
+        const player = document.getElementById('movie_player');
+        if (player && typeof player.setVolume === 'function') {
+            if (pct === 0 && typeof player.mute === 'function') {
+                player.mute();
+            } else {
+                if (typeof player.unMute === 'function') player.unMute();
+                player.setVolume(pct);
+            }
+        }
+        const nativeSlider = getNativeVolSlider();
+        if (nativeSlider) {
+            nativeSlider.value = pct;
+            nativeSlider.setAttribute('value', String(pct));
+            nativeSlider.setAttribute('aria-valuenow', String(pct));
+            nativeSlider.dispatchEvent(new CustomEvent('immediate-value-changed', { detail: { value: pct }, bubbles: true, composed: true }));
+            nativeSlider.dispatchEvent(new CustomEvent('value-change', { detail: { value: pct }, bubbles: true, composed: true }));
+            nativeSlider.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+        }
         const video = getMainMediaVideo();
-        if (!video || !volSliderEl) return;
+        if (video) {
+            video.muted = pct === 0;
+            video.volume = clamped;
+        }
+    };
+
+    const setFsVolFromPointer = (clientX) => {
+        if (!volSliderEl) return;
         const rect = volSliderEl.getBoundingClientRect();
         if (rect.width <= 0) return;
         const vol = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-        video.muted = vol === 0;
-        video.volume = vol;
-        renderFsVolumeUI(vol, video.muted);
+        applyNativeVolume(vol);
+        renderFsVolumeUI(vol, vol === 0);
     };
 
     volSliderEl?.addEventListener('pointerdown', (e) => {
@@ -619,9 +647,13 @@ function initFullscreenCornerPills() {
     volMuteBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
         const video = getMainMediaVideo();
-        if (!video) return;
-        video.muted = !video.muted;
-        renderFsVolumeUI(video.volume, video.muted);
+        if (video) {
+            video.muted = !video.muted;
+            if (!video.muted && video.volume === 0) {
+                video.volume = 0.5;
+            }
+            renderFsVolumeUI(video.volume, video.muted);
+        }
     });
 
     let isScrubbingFs = false;
