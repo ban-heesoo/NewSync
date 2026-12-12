@@ -1548,6 +1548,94 @@ body.lyplus-cursor-hidden .ns-fs-pill.is-visible {
     height: 24px;
 }
 
+/* Top-right fullscreen volume pill (Figma 46:9 — 216x43px, radius 46px) */
+.ns-fs-pill-tr {
+    top: 12px;
+    right: 12px;
+    width: 216px;
+    height: 43px;
+    padding: 0 14px 0 18px;
+    gap: 14px;
+    border-radius: 46px;
+    justify-content: space-between;
+    box-sizing: border-box;
+    transform-origin: top right;
+}
+
+.ns-fs-pill-tr.is-dragging {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+.ns-fs-vol-slider {
+    position: relative;
+    width: 137px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    touch-action: none;
+    flex-shrink: 0;
+}
+
+.ns-fs-vol-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 27px;
+    background: rgba(233, 233, 233, 0.28);
+    overflow: hidden;
+}
+
+.ns-fs-vol-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: 27px;
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.ns-fs-vol-thumb {
+    position: absolute;
+    top: 50%;
+    left: calc(100% - 28px);
+    transform: translateY(-50%);
+    width: 28px;
+    height: 16px;
+    border-radius: 21px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+    transition: transform 0.14s ease;
+}
+
+.ns-fs-vol-slider:hover .ns-fs-vol-thumb,
+.ns-fs-pill-tr.is-dragging .ns-fs-vol-thumb {
+    transform: translateY(-50%) scale(1.06);
+}
+
+.ns-fs-vol-btn {
+    width: 28px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.9);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: color 0.16s ease, transform 0.14s ease;
+}
+
+.ns-fs-vol-btn:hover {
+    color: #ffffff;
+    transform: scale(1.08);
+}
+
+.ns-fs-vol-btn:active {
+    transform: scale(0.92);
+}
+
 .ns-fs-pill-br {
     bottom: 12px;
     right: 12px;
@@ -1608,6 +1696,110 @@ body.lyplus-cursor-hidden .ns-fs-pill.is-visible {
 
 .ns-fs-pill-br[data-selected="queue"] .ns-fs-pill-indicator {
     left: 54px;
+}
+
+/* Fullscreen Translation & Romanization button: separate circular pill to the left of Lyrics/UpNext pill, always visible */
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-buttons-wrapper,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-buttons-wrapper,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-buttons-wrapper,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] ytmusic-player-page #lyrics-plus-buttons-wrapper {
+    position: fixed !important;
+    top: auto !important;
+    left: auto !important;
+    bottom: 12px !important;
+    right: 122px !important;
+    width: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    z-index: 2147483647 !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transition: opacity 0.28s ease !important;
+}
+
+html.lyplus-cursor-hidden body ytmusic-app-layout[player-fullscreened] #lyrics-plus-buttons-wrapper,
+html.lyplus-cursor-hidden body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-buttons-wrapper,
+html.lyplus-cursor-hidden body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-buttons-wrapper,
+body.lyplus-cursor-hidden ytmusic-app-layout[player-fullscreened] #lyrics-plus-buttons-wrapper,
+body.lyplus-cursor-hidden ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-buttons-wrapper,
+body.lyplus-cursor-hidden ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-buttons-wrapper,
+html body.ns-fs-queue-mode ytmusic-app-layout[player-fullscreened] #lyrics-plus-buttons-wrapper,
+html body.ns-fs-queue-mode ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-buttons-wrapper,
+html body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-buttons-wrapper,
+html body.ns-fs-panel-hidden ytmusic-app-layout[player-fullscreened] #lyrics-plus-buttons-wrapper,
+html body.ns-fs-panel-hidden ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-buttons-wrapper,
+html body.ns-fs-panel-hidden ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-buttons-wrapper {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-reload-button,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-reload-button,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-reload-button {
+    order: -1 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-buttons-wrapper:hover #lyrics-plus-reload-button,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-buttons-wrapper:hover #lyrics-plus-reload-button,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-buttons-wrapper:hover #lyrics-plus-reload-button {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-translate-button,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-translate-button,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-translate-button,
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-reload-button,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-reload-button,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-reload-button {
+    width: 50px !important;
+    height: 50px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    margin: 0 !important;
+    transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.16s ease !important;
+}
+
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-translate-button,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-translate-button,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-translate-button {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-translate-button:hover,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-translate-button:hover,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-translate-button:hover,
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-reload-button:hover,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-reload-button:hover,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-reload-button:hover {
+    background: rgba(255, 255, 255, 0.24) !important;
+    color: #ffffff !important;
+    transform: scale(1.06) !important;
+}
+
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-translate-button:active,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-translate-button:active,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-translate-button:active,
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-reload-button:active,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-reload-button:active,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-reload-button:active {
+    transform: scale(0.94) !important;
+}
+
+html body ytmusic-app-layout[player-fullscreened] #lyrics-plus-translation-dropdown,
+html body ytmusic-app-layout[player-fullscreened] ytmusic-player-page[player-fullscreened] #lyrics-plus-translation-dropdown,
+html body ytmusic-app-layout[player-ui-state="FULLSCREEN"] #lyrics-plus-translation-dropdown {
+    bottom: 60px !important;
+    right: 0 !important;
 }
 
 /* Album-art Like & More circular buttons (Figma 19:5 & 19:6 — 30x30px, 10px gap) */
@@ -1755,7 +1947,7 @@ body.lyplus-cursor-hidden .ns-fs-player-controls.is-visible {
     margin-top: 2px;
     font-size: 12px;
     line-height: 16px;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.48);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1930,4 +2122,12 @@ body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] ytmusic-c
 
 body.ns-fs-queue-mode ytmusic-app-layout[player-ui-state="FULLSCREEN"] ytmusic-chip-cloud-renderer #chips::-webkit-scrollbar {
     display: none !important;
+}
+
+/* Match fullscreen lyrics font size in non-fullscreen desktop mode */
+@media (min-width: 900px) {
+    ytmusic-player-page:not([player-fullscreened]):not([is-mweb-modernization-enabled]) #lyrics-plus-container {
+        --lyplus-font-size-base: 3.4rem !important;
+        font-size: 3.4rem !important;
+    }
 }

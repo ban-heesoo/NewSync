@@ -411,6 +411,9 @@ function initFullscreenCornerPills() {
     const SVG_NEXT = `<svg viewBox="0 0 36 24" width="34" height="22" fill="currentColor"><path d="M19.4 4.4c-1.1-.7-2.4.1-2.4 1.4v12.4c0 1.3 1.3 2.1 2.4 1.4l11.8-6.2c1-.6 1-2.2 0-2.8L19.4 4.4zm-15 0C3.3 3.7 2 4.5 2 5.8v12.4c0 1.3 1.3 2.1 2.4 1.4l11.8-6.2c1-.6 1-2.2 0-2.8L4.4 4.4z"/></svg>`;
     const SVG_PAUSE = `<svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor"><rect x="6" y="4" width="9" height="28" rx="3"/><rect x="21" y="4" width="9" height="28" rx="3"/></svg>`;
     const SVG_PLAY = `<svg viewBox="0 0 36 36" width="34" height="34" fill="currentColor"><path d="M9.5 5.2c0-1.9 2.1-3.1 3.7-2.1l18.3 11.8c1.5 1 1.5 3.2 0 4.2L13.2 30.9c-1.6 1-3.7-.2-3.7-2.1V5.2z"/></svg>`;
+    const SVG_VOL_HIGH = `<svg viewBox="0 0 24 24" width="22" height="19" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
+    const SVG_VOL_LOW = `<svg viewBox="0 0 24 24" width="22" height="19" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>`;
+    const SVG_VOL_MUTE = `<svg viewBox="0 0 24 24" width="22" height="19" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>`;
 
     // Top-left glass pill: Exit Fullscreen + Mini Lyric Player
     const pillTL = document.createElement('div');
@@ -466,7 +469,22 @@ function initFullscreenCornerPills() {
         </div>
     `;
 
+    // Top-right glass pill: Volume slider + speaker icon (Figma 46:9)
+    const pillTR = document.createElement('div');
+    pillTR.id = 'ns-fs-pill-tr';
+    pillTR.className = 'ns-fs-pill ns-fs-pill-tr';
+    pillTR.innerHTML = `
+        <div class="ns-fs-vol-slider" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" tabindex="0">
+            <div class="ns-fs-vol-track">
+                <div class="ns-fs-vol-fill"></div>
+            </div>
+            <div class="ns-fs-vol-thumb"></div>
+        </div>
+        <button type="button" class="ns-fs-vol-btn" data-action="mute" title="Bisukan / Suarakan" aria-label="Volume">${SVG_VOL_HIGH}</button>
+    `;
+
     document.body.appendChild(pillTL);
+    document.body.appendChild(pillTR);
     document.body.appendChild(pillBR);
     document.body.appendChild(artActions);
     document.body.appendChild(fsControls);
@@ -494,6 +512,14 @@ function initFullscreenCornerPills() {
         if (!artEl) return;
         const rect = artEl.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
+
+        // Keep search bar horizontally centered with the album art when player page is open
+        const isPlayerOpen = Boolean(document.querySelector('ytmusic-app-layout[player-page-open]'));
+        if (isPlayerOpen) {
+            document.documentElement.style.setProperty('--ns-art-center-x', `${Math.round(rect.left + rect.width / 2)}px`);
+        } else {
+            document.documentElement.style.removeProperty('--ns-art-center-x');
+        }
 
         // Vertically center Like & More with .lyrics-song-info right below album art
         const songInfoEl = document.querySelector('.lyrics-song-info');
@@ -536,10 +562,75 @@ function initFullscreenCornerPills() {
     const btnShuffle = fsControls.querySelector('[data-action="shuffle"]');
     const btnRepeat = fsControls.querySelector('[data-action="repeat"]');
 
+    const getMainMediaVideo = () =>
+        document.querySelector('video.video-stream.html5-main-video')
+        || document.querySelector('#movie_player video')
+        || document.querySelector('ytmusic-player video');
+
+    const volSliderEl = pillTR.querySelector('.ns-fs-vol-slider');
+    const volFillEl = pillTR.querySelector('.ns-fs-vol-fill');
+    const volThumbEl = pillTR.querySelector('.ns-fs-vol-thumb');
+    const volMuteBtn = pillTR.querySelector('[data-action="mute"]');
+    let isDraggingFsVol = false;
+
+    const renderFsVolumeUI = (vol, muted) => {
+        const effective = muted ? 0 : Math.min(1, Math.max(0, Number.isFinite(vol) ? vol : 1));
+        const pct = Math.round(effective * 100);
+        if (volFillEl) volFillEl.style.width = `${pct}%`;
+        if (volThumbEl) volThumbEl.style.left = `calc(${pct}% - ${Math.round(effective * 28)}px)`;
+        volSliderEl?.setAttribute('aria-valuenow', String(pct));
+        if (volMuteBtn) {
+            const iconKey = effective === 0 ? 'mute' : (effective < 0.5 ? 'low' : 'high');
+            if (volMuteBtn.dataset.icon !== iconKey) {
+                volMuteBtn.innerHTML = iconKey === 'mute' ? SVG_VOL_MUTE : (iconKey === 'low' ? SVG_VOL_LOW : SVG_VOL_HIGH);
+                volMuteBtn.dataset.icon = iconKey;
+            }
+        }
+    };
+
+    const setFsVolFromPointer = (clientX) => {
+        const video = getMainMediaVideo();
+        if (!video || !volSliderEl) return;
+        const rect = volSliderEl.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const vol = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        video.muted = vol === 0;
+        video.volume = vol;
+        renderFsVolumeUI(vol, video.muted);
+    };
+
+    volSliderEl?.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        isDraggingFsVol = true;
+        pillTR.classList.add('is-dragging');
+        volSliderEl.setPointerCapture?.(e.pointerId);
+        setFsVolFromPointer(e.clientX);
+    });
+    volSliderEl?.addEventListener('pointermove', (e) => {
+        if (!isDraggingFsVol) return;
+        setFsVolFromPointer(e.clientX);
+    });
+    volSliderEl?.addEventListener('pointerup', (e) => {
+        if (!isDraggingFsVol) return;
+        isDraggingFsVol = false;
+        pillTR.classList.remove('is-dragging');
+        volSliderEl.releasePointerCapture?.(e.pointerId);
+    });
+    volMuteBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const video = getMainMediaVideo();
+        if (!video) return;
+        video.muted = !video.muted;
+        renderFsVolumeUI(video.volume, video.muted);
+    });
+
     let isScrubbingFs = false;
     const syncPlaybackControls = () => {
         if (!fsControls.classList.contains('is-visible')) return;
-        const video = document.querySelector('video');
+        const video = getMainMediaVideo();
+        if (video && !isDraggingFsVol) {
+            renderFsVolumeUI(video.volume, video.muted);
+        }
         if (video && !isScrubbingFs) {
             const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
             const cur = Number.isFinite(video.currentTime) ? video.currentTime : 0;
@@ -578,7 +669,7 @@ function initFullscreenCornerPills() {
     };
 
     const seekFromPointer = (clientX) => {
-        const video = document.querySelector('video');
+        const video = getMainMediaVideo();
         if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
         const rect = progressWrap.getBoundingClientRect();
         if (rect.width <= 0) return;
@@ -781,6 +872,503 @@ function initFullscreenCornerPills() {
         if (exitBtn) exitBtn.click();
     };
 
+    const openFloatingLyricsPiP = async () => {
+        if (!('documentPictureInPicture' in window)) {
+            const video = getMainMediaVideo();
+            if (video && document.pictureInPictureEnabled && !document.pictureInPictureElement) {
+                video.requestPictureInPicture().catch(() => {});
+            }
+            return;
+        }
+
+        if (window.documentPictureInPicture.window) {
+            window.documentPictureInPicture.window.close();
+            return;
+        }
+
+        let pipWin;
+        try {
+            pipWin = await window.documentPictureInPicture.requestWindow({
+                width: 560,
+                height: 235,
+                preferInitialWindowPlacement: true,
+            });
+            try {
+                const targetX = Math.max(0, (window.screen.availLeft || 0) + window.screen.availWidth - (pipWin.outerWidth || 560) - 20);
+                const targetY = Math.max(0, (window.screen.availTop || 0) + window.screen.availHeight - (pipWin.outerHeight || 275) - 20);
+                pipWin.moveTo(targetX, targetY);
+            } catch (_) {}
+        } catch (err) {
+            console.warn('[NewSync] Document PiP failed:', err);
+            return;
+        }
+
+        const doc = pipWin.document;
+        doc.title = 'NewSync Mini Lyrics';
+
+        const fontLink = doc.createElement('link');
+        fontLink.rel = 'stylesheet';
+        fontLink.href = 'https://fonts.cdnfonts.com/css/sf-pro-display';
+        doc.head.appendChild(fontLink);
+
+        const style = doc.createElement('style');
+        style.textContent = `
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            html, body {
+                width: 100%; height: 100%; overflow: hidden;
+                background: #101014; color: #fff;
+                font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                user-select: none;
+            }
+            .ns-pip-bg {
+                position: fixed; inset: -24px; z-index: 0;
+                background-size: cover; background-position: center;
+                filter: blur(32px) saturate(1.6) brightness(0.36);
+                transition: background-image 0.5s ease;
+                pointer-events: none;
+            }
+            .ns-pip-shell {
+                position: relative; z-index: 1;
+                display: flex; align-items: stretch; gap: 18px;
+                width: 100%; height: 100%; padding: 14px 16px;
+            }
+            .ns-pip-left-col {
+                flex: 0 0 auto;
+                width: clamp(148px, 34vw, 176px);
+                display: flex; flex-direction: column;
+                justify-content: flex-start;
+                min-width: 0;
+            }
+            .ns-pip-art-wrap {
+                position: relative;
+                width: 100%;
+                aspect-ratio: 1;
+                border-radius: 10px; overflow: hidden;
+                background: rgba(255,255,255,0.08);
+            }
+            .ns-pip-art {
+                width: 100%; height: 100%; object-fit: cover; display: block;
+            }
+            .ns-pip-art-overlay {
+                position: absolute; inset: 0;
+                display: flex; align-items: center; justify-content: center;
+                background: rgba(0, 0, 0, 0.54);
+                opacity: 0; transition: opacity 0.2s ease;
+            }
+            .ns-pip-art-wrap:hover .ns-pip-art-overlay {
+                opacity: 1;
+            }
+            .ns-pip-controls-center {
+                display: flex; align-items: center; justify-content: center; gap: 12px;
+            }
+            .ns-pip-controls-sub {
+                position: absolute; left: 8px; right: 8px; bottom: 8px;
+                display: flex; align-items: center; justify-content: space-between;
+            }
+            .ns-pip-info-row {
+                flex: 0 0 auto;
+                display: flex; align-items: center; justify-content: space-between;
+                gap: 8px; padding: 0 12px 6px; min-width: 0;
+            }
+            .ns-pip-info {
+                flex: 1 1 auto; min-width: 0;
+            }
+            .ns-pip-like-btn {
+                flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%;
+                border: none; background: rgba(255,255,255,0.12); color: #ffffff;
+                display: inline-flex; align-items: center; justify-content: center;
+                cursor: pointer; padding: 0;
+                transition: background 0.16s ease, transform 0.14s ease;
+            }
+            .ns-pip-like-btn:hover { background: rgba(255,255,255,0.24); transform: scale(1.08); }
+            .ns-pip-like-btn:active { transform: scale(0.92); }
+            .ns-pip-like-btn.is-liked { background: transparent; }
+            .ns-pip-like-btn.is-liked svg { width: 22px; height: 22px; }
+            .ns-pip-title {
+                font-size: 17px; font-weight: 700; color: #fff;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
+            .ns-pip-artist {
+                font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.65);
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                margin-top: 2px;
+            }
+            .ns-pip-progress {
+                width: 100%; margin-top: 6px; padding: 4px 0 3px; cursor: pointer; touch-action: none;
+            }
+            .ns-pip-progress-track {
+                width: 100%; height: 4px; border-radius: 99px;
+                background: rgba(217,217,217,0.24); overflow: hidden;
+            }
+            .ns-pip-progress-fill {
+                height: 100%; width: 0%;
+                background: rgba(255,255,255,0.68);
+                border-radius: 99px 0 0 99px;
+            }
+            .ns-pip-progress:hover .ns-pip-progress-fill {
+                background: #ffffff;
+            }
+            .ns-pip-time-row {
+                display: flex; align-items: center; justify-content: space-between;
+                font-size: 10px; line-height: 12px;
+                color: rgba(255,255,255,0.48);
+                font-variant-numeric: tabular-nums;
+            }
+            .ns-pip-btn {
+                width: 28px; height: 28px; border-radius: 50%; border: none;
+                background: transparent; color: #fff;
+                display: inline-flex; align-items: center; justify-content: center;
+                cursor: pointer; transition: transform 0.14s ease, color 0.16s ease;
+            }
+            .ns-pip-btn:hover { transform: scale(1.12); }
+            .ns-pip-btn:active { transform: scale(0.92); }
+            .ns-pip-btn-side {
+                width: 24px; height: 24px;
+                color: rgba(255,255,255,0.42);
+            }
+            .ns-pip-btn-side:hover { color: rgba(255,255,255,0.88); }
+            .ns-pip-btn-side.is-active { color: #ffffff; }
+            .ns-pip-right {
+                flex: 1 1 auto; min-width: 0;
+                display: flex; flex-direction: column; overflow: hidden;
+            }
+            .ns-pip-lyrics-host {
+                flex: 1 1 auto; min-height: 0; position: relative;
+                overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+                padding: 12px 12px 32px;
+                -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+                mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+            }
+            .ns-pip-lyrics-host::-webkit-scrollbar { display: none; }
+            .ns-pip-line {
+                font-size: clamp(16px, 3.6vw, 21px);
+                font-weight: 700; line-height: 1.32;
+                color: rgba(255, 255, 255, 0.38);
+                padding: 5px 0; cursor: pointer;
+                transform-origin: left center;
+                transition: color 0.65s ease-in-out,
+                            opacity 0.65s ease-in-out,
+                            transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                            filter 0.55s ease-in-out;
+                will-change: transform, color, filter, opacity;
+            }
+            .ns-pip-line:hover { color: rgba(255, 255, 255, 0.85); }
+            .ns-pip-line.is-active {
+                color: #ffffff;
+                transform: scale(1.03);
+                filter: blur(0px);
+                opacity: 1;
+            }
+            .ns-pip-line.is-dist-1 { filter: blur(0.9px); opacity: 0.78; }
+            .ns-pip-line.is-dist-2 { filter: blur(1.9px); opacity: 0.56; }
+            .ns-pip-line.is-dist-far { filter: blur(3px); opacity: 0.38; }
+            .ns-pip-lyrics-host:hover .ns-pip-line {
+                filter: blur(0px) !important;
+                opacity: 0.85;
+            }
+            .ns-pip-lyrics-host:hover .ns-pip-line.is-active {
+                opacity: 1;
+            }
+            .ns-pip-line.is-gap {
+                display: flex; align-items: center; gap: 7px;
+                padding: 10px 0;
+            }
+            .ns-pip-dot {
+                width: 9px; height: 9px; border-radius: 50%;
+                background: currentColor; opacity: 0.32;
+                transition: opacity 0.6s ease, transform 0.6s ease;
+            }
+            .ns-pip-line.is-gap.is-active .ns-pip-dot {
+                animation: nsPipDotPulse 3s ease-in-out infinite;
+            }
+            .ns-pip-line.is-gap.is-active .ns-pip-dot:nth-child(2) { animation-delay: 0.55s; }
+            .ns-pip-line.is-gap.is-active .ns-pip-dot:nth-child(3) { animation-delay: 1.1s; }
+            @keyframes nsPipDotPulse {
+                0%, 100% { opacity: 0.32; transform: scale(0.94); }
+                50% { opacity: 0.95; transform: scale(1.08); }
+            }
+            .ns-pip-sub {
+                display: block; font-size: 0.72em; font-weight: 500;
+                color: rgba(255, 255, 255, 0.56); margin-top: 2px;
+            }
+            .ns-pip-empty {
+                font-size: 13px; color: rgba(255,255,255,0.5);
+                padding-top: 24px;
+            }
+        `;
+        doc.head.appendChild(style);
+
+        doc.body.innerHTML = `
+            <div class="ns-pip-bg"></div>
+            <div class="ns-pip-shell">
+                <div class="ns-pip-left-col">
+                    <div class="ns-pip-art-wrap">
+                        <img class="ns-pip-art" alt="" />
+                        <div class="ns-pip-art-overlay">
+                            <div class="ns-pip-controls-center">
+                                <button type="button" class="ns-pip-btn" data-pip="prev" title="Sebelumnya">${SVG_PREV.replace('width="34" height="22"', 'width="19" height="13"')}</button>
+                                <button type="button" class="ns-pip-btn" data-pip="play" title="Putar / Jeda">${SVG_PAUSE.replace('width="34" height="34"', 'width="24" height="24"')}</button>
+                                <button type="button" class="ns-pip-btn" data-pip="next" title="Berikutnya">${SVG_NEXT.replace('width="34" height="22"', 'width="19" height="13"')}</button>
+                            </div>
+                            <div class="ns-pip-controls-sub">
+                                <button type="button" class="ns-pip-btn ns-pip-btn-side" data-pip="shuffle" title="Acak">${SVG_SHUFFLE.replace('width="24" height="24"', 'width="16" height="16"')}</button>
+                                <button type="button" class="ns-pip-btn ns-pip-btn-side" data-pip="repeat" title="Ulangi">${SVG_REPEAT.replace('width="24" height="24"', 'width="16" height="16"')}</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ns-pip-progress" title="Seek">
+                        <div class="ns-pip-progress-track">
+                            <div class="ns-pip-progress-fill"></div>
+                        </div>
+                    </div>
+                    <div class="ns-pip-time-row">
+                        <span class="ns-pip-time-cur">0:00</span>
+                        <span class="ns-pip-time-dur">0:00</span>
+                    </div>
+                </div>
+                <div class="ns-pip-right">
+                    <div class="ns-pip-info-row">
+                        <div class="ns-pip-info">
+                            <div class="ns-pip-title">NewSync</div>
+                            <div class="ns-pip-artist"></div>
+                        </div>
+                        <button type="button" class="ns-pip-like-btn" data-pip="like" title="Suka" aria-label="Suka">${SVG_LIKE.replace('width="22" height="22"', 'width="16" height="16"')}</button>
+                    </div>
+                    <div class="ns-pip-lyrics-host"></div>
+                </div>
+            </div>
+        `;
+
+        const bgEl = doc.querySelector('.ns-pip-bg');
+        const artImg = doc.querySelector('.ns-pip-art');
+        const titleEl = doc.querySelector('.ns-pip-title');
+        const artistEl = doc.querySelector('.ns-pip-artist');
+        const lyricsHost = doc.querySelector('.ns-pip-lyrics-host');
+        const playBtn = doc.querySelector('[data-pip="play"]');
+        const likeBtn = doc.querySelector('[data-pip="like"]');
+        const shuffleBtn = doc.querySelector('[data-pip="shuffle"]');
+        const repeatBtn = doc.querySelector('[data-pip="repeat"]');
+        const progBar = doc.querySelector('.ns-pip-progress');
+        const progFill = doc.querySelector('.ns-pip-progress-fill');
+        const timeCurEl = doc.querySelector('.ns-pip-time-cur');
+        const timeDurEl = doc.querySelector('.ns-pip-time-dur');
+
+        let lastArt = '';
+        let lastLyricsKey = '';
+        let lastActiveIdx = -1;
+        let lastPlayState = '';
+
+        likeBtn?.addEventListener('click', () => {
+            getNativeLikeBtn()?.click();
+            setTimeout(() => { syncLikeState(); syncPiP(); }, 120);
+        });
+        doc.querySelector('[data-pip="shuffle"]')?.addEventListener('click', () => {
+            document.querySelector('ytmusic-player-bar .shuffle button, ytmusic-player-bar yt-icon-button.shuffle')?.click();
+        });
+        doc.querySelector('[data-pip="repeat"]')?.addEventListener('click', () => {
+            document.querySelector('ytmusic-player-bar .repeat button, ytmusic-player-bar yt-icon-button.repeat')?.click();
+        });
+        doc.querySelector('[data-pip="prev"]')?.addEventListener('click', () => {
+            document.querySelector('ytmusic-player-bar .previous-button')?.click();
+        });
+        doc.querySelector('[data-pip="next"]')?.addEventListener('click', () => {
+            document.querySelector('ytmusic-player-bar .next-button')?.click();
+        });
+        playBtn?.addEventListener('click', () => {
+            document.querySelector('ytmusic-player-bar #play-pause-button')?.click();
+        });
+        let isScrubbingPip = false;
+        let pendingPipSeekPct = 0;
+        const updatePipScrubUI = (clientX) => {
+            const video = getMainMediaVideo();
+            if (!video || !Number.isFinite(video.duration) || video.duration <= 0 || !progBar) return;
+            const rect = progBar.getBoundingClientRect();
+            if (rect.width <= 0) return;
+            pendingPipSeekPct = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+            progFill.style.width = `${(pendingPipSeekPct * 100).toFixed(2)}%`;
+            if (timeCurEl) timeCurEl.textContent = formatFsTime(pendingPipSeekPct * video.duration);
+        };
+        progBar?.addEventListener('pointerdown', (e) => {
+            isScrubbingPip = true;
+            progBar.setPointerCapture?.(e.pointerId);
+            updatePipScrubUI(e.clientX);
+        });
+        progBar?.addEventListener('pointermove', (e) => {
+            if (!isScrubbingPip) return;
+            updatePipScrubUI(e.clientX);
+        });
+        progBar?.addEventListener('pointerup', (e) => {
+            if (!isScrubbingPip) return;
+            isScrubbingPip = false;
+            progBar.releasePointerCapture?.(e.pointerId);
+            const video = getMainMediaVideo();
+            if (video && Number.isFinite(video.duration) && video.duration > 0) {
+                video.currentTime = pendingPipSeekPct * video.duration;
+            }
+        });
+
+        let targetScrollTop = 0;
+        let hasScrollTarget = false;
+        let userScrollingUntil = 0;
+        lyricsHost?.addEventListener('wheel', () => {
+            userScrollingUntil = performance.now() + 2500;
+            hasScrollTarget = false;
+        }, { passive: true });
+
+        let lastMetaSync = 0;
+        const syncPiP = (now = performance.now()) => {
+            if (pipWin.closed) return;
+
+            const video = getMainMediaVideo();
+            if (video) {
+                if (!isScrubbingPip) {
+                    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+                    const cur = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+                    progFill.style.width = `${dur > 0 ? Math.min(100, (cur / dur) * 100).toFixed(3) : 0}%`;
+                    if (timeCurEl) timeCurEl.textContent = formatFsTime(cur);
+                    if (timeDurEl) timeDurEl.textContent = formatFsTime(dur);
+                }
+
+                const isPlaying = !video.paused && !video.ended;
+                const st = isPlaying ? 'playing' : 'paused';
+                if (st !== lastPlayState) {
+                    lastPlayState = st;
+                    playBtn.innerHTML = isPlaying
+                        ? SVG_PAUSE.replace('width="34" height="34"', 'width="24" height="24"')
+                        : SVG_PLAY.replace('width="34" height="34"', 'width="24" height="24"');
+                }
+            }
+
+            // Smooth Apple Music-style gentle glide scroll for lyrics at 60fps
+            if (hasScrollTarget && lyricsHost && now > userScrollingUntil) {
+                const diff = targetScrollTop - lyricsHost.scrollTop;
+                if (Math.abs(diff) > 0.3) {
+                    lyricsHost.scrollTop += diff * 0.065;
+                } else {
+                    lyricsHost.scrollTop = targetScrollTop;
+                    hasScrollTarget = false;
+                }
+            }
+
+            // Sync metadata & button states at ~4Hz (no need for 60fps)
+            if (now - lastMetaSync > 240) {
+                lastMetaSync = now;
+                const srcArt = document.querySelector('ytmusic-player-bar img.image, #song-image img')?.src || '';
+                if (srcArt && srcArt !== lastArt) {
+                    lastArt = srcArt;
+                    artImg.src = srcArt;
+                    bgEl.style.backgroundImage = `url("${srcArt}")`;
+                }
+
+                const srcTitle = document.querySelector('ytmusic-player-bar .title')?.textContent?.trim()
+                    || document.querySelector('#lyrics-song-title')?.textContent?.trim() || 'NewSync';
+                const rawArtist = document.querySelector('ytmusic-player-bar .byline')?.textContent?.trim()
+                    || document.querySelector('#lyrics-song-artist')?.textContent?.trim() || '';
+                const srcArtist = rawArtist.replace(/\s*[•—–-]\s*\d{4}\s*$/, '').trim();
+                if (titleEl.textContent !== srcTitle) titleEl.textContent = srcTitle;
+                if (artistEl.textContent !== srcArtist) artistEl.textContent = srcArtist;
+
+                const nativeLike = getNativeLikeBtn();
+                const isLiked = nativeLike?.getAttribute('aria-pressed') === 'true';
+                if (likeBtn) {
+                    likeBtn.classList.toggle('is-liked', Boolean(isLiked));
+                    const nextLikeState = isLiked ? 'liked' : 'unliked';
+                    if (likeBtn.dataset.likeState !== nextLikeState) {
+                        likeBtn.innerHTML = isLiked
+                            ? SVG_LIKE_FILLED
+                            : SVG_LIKE.replace('width="22" height="22"', 'width="16" height="16"');
+                        likeBtn.dataset.likeState = nextLikeState;
+                    }
+                }
+
+                const nativeShuffle = document.querySelector('ytmusic-player-bar .shuffle button, ytmusic-player-bar yt-icon-button.shuffle');
+                const shufflePressed = nativeShuffle?.getAttribute('aria-pressed') === 'true'
+                    || nativeShuffle?.closest('yt-icon-button')?.getAttribute('aria-pressed') === 'true';
+                shuffleBtn?.classList.toggle('is-active', Boolean(shufflePressed));
+
+                const nativeRepeat = document.querySelector('ytmusic-player-bar .repeat button, ytmusic-player-bar yt-icon-button.repeat');
+                const repeatLabel = (nativeRepeat?.getAttribute('aria-label') || nativeRepeat?.getAttribute('title') || '').toLowerCase();
+                const isRepeatOne = repeatLabel.includes('one') || repeatLabel.includes('satu');
+                const repeatActive = repeatLabel.includes('all') || isRepeatOne || repeatLabel.includes('semua')
+                    || nativeRepeat?.getAttribute('aria-pressed') === 'true';
+                repeatBtn?.classList.toggle('is-active', Boolean(repeatActive));
+                if (repeatBtn) {
+                    const mode = isRepeatOne ? 'one' : 'normal';
+                    if (repeatBtn.dataset.repeatMode !== mode) {
+                        repeatBtn.innerHTML = (isRepeatOne ? SVG_REPEAT_ONE : SVG_REPEAT).replace('width="24" height="24"', 'width="16" height="16"');
+                        repeatBtn.dataset.repeatMode = mode;
+                    }
+                }
+            }
+
+            // Mirror lyrics from main page without moving #lyrics-plus-container (including .lyrics-gap dots)
+            const srcLines = Array.from(document.querySelectorAll('#lyrics-plus-container .lyrics-line'));
+            const key = `${srcLines.length}|${srcLines[0]?.className || ''}|${srcLines[0]?.textContent?.slice(0, 24) || ''}|${srcLines[srcLines.length - 1]?.textContent?.slice(0, 24) || ''}`;
+            if (key !== lastLyricsKey) {
+                lastLyricsKey = key;
+                lastActiveIdx = -1;
+                if (srcLines.length === 0) {
+                    lyricsHost.innerHTML = '<div class="ns-pip-empty">Lirik tidak tersedia untuk lagu ini.</div>';
+                } else {
+                    lyricsHost.innerHTML = '';
+                    srcLines.forEach((srcLine, idx) => {
+                        const div = doc.createElement('div');
+                        const isGap = srcLine.classList.contains('lyrics-gap');
+                        div.className = isGap ? 'ns-pip-line is-gap' : 'ns-pip-line';
+                        if (isGap) {
+                            div.innerHTML = '<span class="ns-pip-dot"></span><span class="ns-pip-dot"></span><span class="ns-pip-dot"></span>';
+                        } else {
+                            const mainText = srcLine.querySelector('.main-vocal-container')?.textContent?.trim()
+                                || srcLine.textContent?.trim() || '';
+                            const subText = srcLine.querySelector('.lyrics-translation-container, .lyrics-romanization-container')?.textContent?.trim() || '';
+                            div.textContent = mainText;
+                            if (subText) {
+                                const sub = doc.createElement('span');
+                                sub.className = 'ns-pip-sub';
+                                sub.textContent = subText;
+                                div.appendChild(sub);
+                            }
+                        }
+                        div.addEventListener('click', () => {
+                            const liveLines = document.querySelectorAll('#lyrics-plus-container .lyrics-line');
+                            liveLines[idx]?.click();
+                        });
+                        lyricsHost.appendChild(div);
+                    });
+                }
+            }
+
+            if (srcLines.length > 0) {
+                const activeIdx = srcLines.findIndex((el) => el.classList.contains('active'));
+                const pipLines = lyricsHost.querySelectorAll('.ns-pip-line');
+                pipLines.forEach((el, idx) => {
+                    const isAct = activeIdx >= 0 && idx === activeIdx;
+                    const dist = activeIdx >= 0 ? Math.abs(idx - activeIdx) : (idx + 1);
+                    el.classList.toggle('is-active', isAct);
+                    el.classList.toggle('is-dist-1', !isAct && dist === 1);
+                    el.classList.toggle('is-dist-2', !isAct && dist === 2);
+                    el.classList.toggle('is-dist-far', !isAct && dist >= 3);
+                });
+                if (activeIdx >= 0 && activeIdx !== lastActiveIdx && pipLines[activeIdx]) {
+                    lastActiveIdx = activeIdx;
+                    targetScrollTop = Math.max(0, pipLines[activeIdx].offsetTop - lyricsHost.clientHeight * 0.28);
+                    hasScrollTarget = true;
+                }
+            }
+        };
+
+        let pipRafId = 0;
+        const pipLoop = (now) => {
+            if (pipWin.closed) return;
+            syncPiP(now);
+            pipRafId = pipWin.requestAnimationFrame(pipLoop);
+        };
+        pipRafId = pipWin.requestAnimationFrame(pipLoop);
+        pipWin.addEventListener('pagehide', () => {
+            pipWin.cancelAnimationFrame(pipRafId);
+        });
+    };
+
     pillTL.addEventListener('click', (e) => {
         const btn = e.target.closest('.ns-fs-btn');
         if (!btn) return;
@@ -788,18 +1376,7 @@ function initFullscreenCornerPills() {
         if (action === 'exit-fs') {
             exitFullscreenNow();
         } else if (action === 'mini-player') {
-            exitFullscreenNow();
-            setTimeout(() => {
-                const miniBtn = document.querySelector('ytmusic-player-bar .player-minimize-button, ytmusic-player .player-minimize-button, button[aria-label*="Miniplayer"], button[aria-label*="mini"]');
-                if (miniBtn) {
-                    miniBtn.click();
-                } else {
-                    const video = document.querySelector('video');
-                    if (video && document.pictureInPictureEnabled && !document.pictureInPictureElement) {
-                        video.requestPictureInPicture().catch(() => {});
-                    }
-                }
-            }, 120);
+            openFloatingLyricsPiP();
         }
     });
 
@@ -841,6 +1418,7 @@ function initFullscreenCornerPills() {
         const zoomFactor = refWidth > 0 && window.innerWidth > 0 ? (refWidth / window.innerWidth) : 1;
         const invScale = zoomFactor > 0.25 && zoomFactor < 5 ? (1 / zoomFactor) : 1;
         pillTL.style.transform = `scale(${invScale})`;
+        pillTR.style.transform = `scale(${invScale})`;
         pillBR.style.transform = `scale(${invScale})`;
         artActions.style.transform = `translateX(-100%) scale(${invScale})`;
         positionArtActions();
@@ -856,6 +1434,7 @@ function initFullscreenCornerPills() {
         const justEnteredFs = isFs && !lastIsFs;
         lastIsFs = isFs;
         pillTL.classList.toggle('is-visible', isFs);
+        pillTR.classList.toggle('is-visible', isFs);
         pillBR.classList.toggle('is-visible', isFs);
         artActions.classList.toggle('is-visible', isFs);
         fsControls.classList.toggle('is-visible', isFs);
