@@ -852,5 +852,21 @@
   "sourceNameUnison": {
     "message": "Unison (BetterLyrics)",
     "description": "Unison provider name"
+  },
+  "settingPreferUnisonVideo": {
+    "message": "تفضيل Unison للفيديوهات",
+    "description": "Label for prefer Unison video toggle in settings"
+  },
+  "descPreferUnisonVideo": {
+    "message": "عند التفعيل، تُعطى الأولوية لخدمة Unison لمحتوى الفيديو وتُتجاهل مقاطع SponsorBlock عندما يوفّر Unison كلمات الأغاني.",
+    "description": "Description for prefer Unison video toggle"
+  },
+  "settingAnimatedAlbumArt": {
+    "message": "غلاف ألبوم متحرك",
+    "description": "Toggle label"
+  },
+  "descAnimatedAlbumArt": {
+    "message": "يستبدل صورة غلاف الألبوم الثابتة بنسخة متحركة عند توفرها. عطّل الخيار لاستخدام الصورة الثابتة دائمًا.",
+    "description": "Description"
   }
 }
